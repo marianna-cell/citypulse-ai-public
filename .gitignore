@@ -1,0 +1,11 @@
+.env
+.env.*
+node_modules/
+coverage/
+dist/
+*.log
+*.jks
+*.keystore
+local.properties
+build/
+.idea/

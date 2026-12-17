@@ -1,0 +1,7 @@
+CityPulse AI, desktop and Android.
+Map: OpenStreetMap contributors (ODbL 1.0), https://www.openstreetmap.org/copyright
+Image model: Xenova/clip-vit-base-patch32, MIT, https://huggingface.co/Xenova/clip-vit-base-patch32
+OpenAI CLIP: https://github.com/openai/CLIP
+Transformers.js: Apache 2.0, https://github.com/huggingface/transformers.js
+ONNX Runtime: MIT, https://github.com/microsoft/onnxruntime
+Demo photo: Mallikarjunasj, CC0, https://commons.wikimedia.org/wiki/File:Potholes_in_Bengaluru_road.jpg

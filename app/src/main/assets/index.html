@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102934"><meta name="description" content="Карта дорожных проблем и голосовой помощник CityPulse">
+<title>CityPulse AI — городские обращения</title>
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/leaflet.css"><link rel="stylesheet" href="/style.css">
+<script defer src="/leaflet.js"></script><script defer src="/domain.js"></script><script defer src="/report-check.js"></script><script defer src="/mobile-api.js"></script><script defer src="/nav-engine.js"></script><script defer src="/road-sources.js"></script><script defer src="/nav-ui.js"></script><script defer src="/app.js"></script>
+</head>
+<body>
+<div class="shell">
+<aside class="rail" aria-label="Навигация">
+  <a class="brand" href="#map"><img src="/icon-192.png" alt=""><span>CityPulse<small>AI</small></span></a>
+  <div class="city"><span class="city-icon" aria-hidden="true">⌖</span><div><span id="city-name">Долгопрудный</span><small id="city-mode">Карта и обращения</small></div></div>
+  <nav id="nav" aria-label="Разделы"></nav>
+  <div class="rail-bottom"><button type="button" class="rail-link" data-action="install" id="install" hidden><span aria-hidden="true">↧</span>Установить приложение</button>
+  <button type="button" class="rail-link" data-action="help"><span aria-hidden="true">?</span>Как это работает</button>
+  <button type="button" class="account" data-action="account"><span class="avatar" id="avatar">Г</span><span id="account-label">Войти</span><span aria-hidden="true">›</span></button></div>
+</aside>
+<div class="surface">
+  <header class="top"><div class="trail"><span>CityPulse AI</span><span aria-hidden="true">/</span><strong id="trail-page">Карта обращений</strong></div><div class="top-actions">
+  <button type="button" class="button subtle" data-action="notifications" id="bell" hidden>Уведомления <span class="unread" id="unread" hidden></span></button>
+  <button type="button" class="button subtle location-pill" data-action="cities" id="selected-city">Вся Россия</button><button type="button" class="button primary" data-action="create" id="create">＋ Сообщить о проблеме</button></div></header>
+  <main>
+  <section class="intro"><div><p class="eyebrow" id="context">ГОРОДСКАЯ ИНФРАСТРУКТУРА</p><h1 id="page-title">Карта обращений</h1><p id="subtitle">Отметьте проблему и следите за её решением.</p></div><button type="button" class="button subtle" data-action="refresh">⟳ Обновить</button></section>
+  <p class="banner" id="notice" role="status" hidden></p>
+  <section id="map-screen">
+    <div class="assistant-launch" id="assistant-launch">
+      <div class="assistant-launch-copy">
+        <h2>Голосовой помощник</h2>
+        <p>Спроси, какие дорожные проблемы рядом или в другом городе.</p>
+        <button class="button assistant-start" type="button" data-action="assistant"><span class="mic-icon" aria-hidden="true"></span> Спросить CityPulse</button>
+      </div>
+      <div class="hero-signal" aria-hidden="true"><span></span><i></i><b></b></div>
+    </div>
+    <section id="assistant" class="card assistant-panel stack" aria-labelledby="assistant-heading" hidden>
+      <div class="assistant-header">
+        <div class="assistant-identity"><img src="/icon-192.png" alt=""><div><h2 id="assistant-heading">CityPulse</h2><p>Помощник по дорогам</p></div></div>
+        <button class="button assistant-close" aria-label="Закрыть помощника" type="button" data-action="assistant-close">×</button>
+      </div>
+      <p class="assistant-reply" id="assistant-reply" aria-live="polite"></p>
+      <div class="assistant-voice">
+        <div class="assistant-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <button class="button mic-control" id="assistant-mic" type="button" data-action="assistant-listen" aria-pressed="false"><span class="mic-icon" aria-hidden="true"></span><span id="assistant-mic-label">Говорить</span></button>
+        <p id="assistant-status" class="assistant-status" role="status">Нажми, чтобы задать вопрос</p>
+        <p id="assistant-transcript" class="assistant-transcript" hidden></p>
+      </div>
+      <form id="assistant-form">
+        <label class="sr" for="assistant-query">Вопрос помощнику</label>
+        <input id="assistant-query" maxlength="160" placeholder="Например, что с дорогами в Казани?" autocomplete="off">
+        <button class="button small primary" type="submit" aria-label="Отправить вопрос">Отправить</button>
+      </form>
+      <label class="checkline assistant-continuous"><input id="assistant-continuous" type="checkbox">Слушать следующий вопрос после ответа</label>
+      <div id="assistant-result-tools" class="row assistant-result-tools">
+        <button id="assistant-repeat" class="button small subtle" type="button" data-action="assistant-repeat" hidden>Озвучить ещё раз</button>
+        <button id="assistant-map" class="button small subtle" type="button" data-action="assistant-map" hidden>Показать на карте</button>
+      </div>
+      <ol id="assistant-results" hidden></ol>
+    </section>
+    <div class="map-grid">
+      <section class="card map-card" aria-label="Карта проблем">
+        <div class="map-head"><div><h2 id="map-heading">Вся Россия</h2><p id="map-caption">Встроенная обзорная карта России</p></div>
+          <div class="buttons"><button class="button small subtle" type="button" data-action="locate">⌖ Моё место</button>
+          <button class="button small subtle" type="button" data-action="online" id="tile-mode">Онлайн-карта</button>
+          <button class="button small subtle" type="button" data-action="open-country">Вся Россия</button></div></div>
+        <div id="map" aria-label="Интерактивная карта"></div>
+        <div class="map-foot"><span><span class="country-legend archive"></span> Архив дорог · <span class="country-legend notes"></span> Открытые заметки</span><button type="button" class="text-button" data-action="assistant-here">Проблемы здесь</button></div>
+      </section>
+      <section class="card report-pane"><div class="pane-head"><div class="pane-title"><h2>Обращения жителей</h2><span id="result-count" class="number">0</span></div>
+          <label class="sr" for="search">Поиск обращений</label><input id="search" type="search" placeholder="Поиск по адресу или номеру">
+          <div class="filters"><select id="category-filter" aria-label="Категория"><option>Все категории</option></select>
+            <select id="status-filter" aria-label="Статус"><option>Все статусы</option></select></div>
+        </div><div id="map-list" class="report-list"></div></section>
+    </div>
+    <p class="footnote" id="map-note">Дорожные недостатки при оформлении ДТП, 2025 год и январь 2026 года. <a href="https://dtp-stat.ru/opendata/" target="_blank" rel="noopener">Карта ДТП</a> · <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
+    <button class="text-button footnote" type="button" data-action="privacy">Конфиденциальность и локальные данные</button>
+  </section>
+  <section id="section-screen" hidden></section>
+  </main>
+</div>
+</div>
+<dialog id="dialog" aria-labelledby="modal-title"><div class="dialog-body" id="dialog-content"></div></dialog>
+</body></html>
+
