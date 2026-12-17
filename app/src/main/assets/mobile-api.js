@@ -39,7 +39,14 @@
   let pending = access('readonly',store=>store.get('state')).then(async state=>{
     if(state) {
       const byId=new Set(state.reports.filter(row=>row.demo&&row.id<8).map(row=>row.id));
-      if(byId.size) {
+      let changed=byId.size>0;
+      for(const row of state.reports) for(const entry of row.history??[]) {
+        if(entry.note==='Обращение принято системой') {
+          entry.note='Сохранено на этом устройстве; не отправлено на сервер';
+          changed=true;
+        }
+      }
+      if(changed) {
         state.reports=state.reports.filter(row=>!byId.has(row.id));
         state.complaints=state.complaints.filter(item=>!byId.has(item.report_id));
         await access('readwrite',store=>store.put(state,'state'));
@@ -225,7 +232,7 @@
     const row={...await photoSignatures(photo),id:state.nextReport++,userId:user.id,title,description,category,lat,lon,
       address:clean(input.address,0,140,''),district:district(lat,lon),status:'new',priority:'normal',parent:null,
       created,updated:created,demo:false,department:null,assignee:null,due:null,votes:[],
-      history:[{status:'new',time:created,note:'Обращение принято системой'}],photo,publicPhoto:null,
+       history:[{status:'new',time:created,note:'Сохранено на этом устройстве; не отправлено на сервер'}],photo,publicPhoto:null,
       text:classify(description),vision:null,visionState:photo?'queued':'none'};
     state.reports.unshift(row);
     return serialize(row,user);

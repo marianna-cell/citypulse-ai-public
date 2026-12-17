@@ -248,13 +248,14 @@ async function showReport(id) {
   state.currentReport=row.id;
   if(state.page==='map') renderMap();
   const published=state.config.serviceFlow.includes(row.status);
+  const localOnly=row.owner&&row.status==='new'?'<div class="inset" role="note"><strong>Только локальная копия</strong><p>Эта запись хранится на устройстве и не отправлена в администрацию.</p></div>':'';
   const controls=[];
   if (published) controls.push(btn('point','На карте',{data:'data-id="'+id+'"'}));
   if (published && (role()==='resident'||!role())) {
     if (!row.owner && !row.confirmed && row.status!=='solved') controls.push(btn('confirm','Подтвердить наличие',{data:'data-id="'+id+'"'}));
     controls.push(btn('complaint','Сообщить о неточности',{data:'data-id="'+id+'"'}));
   }
-  openModal(row.title,overview(row)+(published?'<p class="muted">Подтверждения жителей: '+row.confirmCount+
+  openModal(row.title,localOnly+overview(row)+(published?'<p class="muted">Подтверждения жителей: '+row.confirmCount+
     (row.confirmed?' · Вы подтвердили':'')+'</p>':'')+rowButtons(...controls)+timeline(row),row.code);
 }
 
@@ -284,8 +285,8 @@ function openDraft() {
     rowButtons(btn('pick','Выбрать точку на карте'),btn('draft-gps','Моя геопозиция'))+
     '<label class="field">Фото места<input type="file" id="upload" accept="image/jpeg,image/png,image/webp"></label>'+
     '<div id="draft-photo">'+draftPhoto(draft)+'</div><label class="checkline"><input type="checkbox" name="permission" required'+
-    (draft.permission?' checked':'')+'> <span>Можно передать описание, фото и точку модератору. На карте будет опубликована только проверенная карточка.</span></label>'+
-    errorBox+submitButton('Отправить на модерацию')+'</form>',
+    (draft.permission?' checked':'')+'> <span>Разрешаю сохранить описание, фото и точку на этом устройстве. В этой версии данные не отправляются модератору и не публикуются на карте.</span></label>'+
+    errorBox+submitButton('Сохранить на устройстве')+'</form>',
     'Отметьте место проблемы. Снимайте только из безопасного места. Приложение не заменяет экстренные службы.');
 }
 function draftPhoto(draft) {
@@ -389,7 +390,8 @@ function renderWorkspaceList() {
     if(state.page==='service') return card(row,'<p class="muted">'+esc(row.department||'Подразделение не назначено')+
       ' · '+esc(state.config.priorities[row.priority])+'</p>'+
       rowButtons(btn('report','Карточка',{data}),row.status==='solved'?'':btn('advance','Обработать',{kind:'primary',data})));
-    return card(row,rowButtons(btn('report','Открыть историю',{data})));
+    const localOnly=row.owner&&row.status==='new'?'<div class="inset" role="note"><strong>Сохранено только на этом устройстве</strong><p>Обращение не отправлено в администрацию. Оно не появится у модератора.</p></div>':'';
+    return card(row,localOnly+rowButtons(btn('report','Открыть историю',{data})));
   }).join('')||'<div class="card">'+empty('Обращений по этим фильтрам нет.')+'</div>';
 }
 function renderComplaints(complaints) {
@@ -710,7 +712,7 @@ document.addEventListener('submit',async event=>{
       const row=await api('/reports',{lat:Number(lat),lon:Number(lon),photo,permission,title,description,category,address});
       state.draft=null;
       next='mine';
-      message=row.code+' отправлено на модерацию.';
+      message=row.code+' сохранено на этом устройстве. Обращение не отправлено в администрацию.';
     } else if(form.dataset.form==='moderate') {
       await roleAction('moderation',id,{...data,masks});
       message='Решение сохранено.';
